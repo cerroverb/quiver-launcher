@@ -177,6 +177,8 @@ jobs:
   appimage:
     needs: version
     strategy:
+      # One architecture failing leaves the other's build to finish.
+      fail-fast: false
       matrix:
         include:
           - { runner: ubuntu-22.04, appimage: amd64, flatpak: x86_64 }
