@@ -16,8 +16,9 @@ cli=$HOME/.cache/tauri-cef-cli
 # player's own, which on SteamOS need a newer glibc than the bundle's, and aborts.
 # Some are links into nss/ there already (libfreebl3, libfreeblpriv3 on GitHub's runner), which the bundler follows
 # into the AppImage's lib/nss/, where libsoftokn3 doesn't look for them: a real copy goes in their place.
-for f in /usr/lib/x86_64-linux-gnu/nss/*.so; do
-  t=/usr/lib/x86_64-linux-gnu/${f##*/}
+lib=/usr/lib/$(uname -m)-linux-gnu
+for f in "$lib"/nss/*.so; do
+  t=$lib/${f##*/}
   [ -L "$t" ] && sudo rm "$t"
   [ -e "$t" ] || sudo cp "$f" "$t"
 done
