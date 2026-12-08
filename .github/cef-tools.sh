@@ -10,17 +10,23 @@ REV=6beeb209b5514f597a26f48b7a5b9fe4c59b5f12
 cli=$HOME/.cache/tauri-cef-cli
 
 # patchelf for the AppImage bundling; NSS, ALSA and libxkbcommon-x11 for the bundler to copy in.
-"$(dirname "$0")/apt-install.sh" patchelf libnss3 libasound2 libxkbcommon-x11-0
+# Ubuntu 24.04 (the aarch64 job) names ALSA's library package libasound2t64.
+asound=libasound2; apt-cache show libasound2t64 > /dev/null 2>&1 && asound=libasound2t64
+"$(dirname "$0")/apt-install.sh" patchelf libnss3 "$asound" libxkbcommon-x11-0
 
 # Ubuntu keeps NSS's modules in nss/, where the bundler doesn't look. Without them in the AppImage, Chromium loads the
 # player's own, which on SteamOS need a newer glibc than the bundle's, and aborts.
 # Some are links into nss/ there already (libfreebl3, libfreeblpriv3 on GitHub's runner), which the bundler follows
 # into the AppImage's lib/nss/, where libsoftokn3 doesn't look for them: a real copy goes in their place.
-for f in /usr/lib/x86_64-linux-gnu/nss/*.so; do
-  t=/usr/lib/x86_64-linux-gnu/${f##*/}
-  [ -L "$t" ] && sudo rm "$t"
-  [ -e "$t" ] || sudo cp "$f" "$t"
-done
+# Ubuntu 24.04 keeps them in <triple>/ already, with no nss/.
+lib=/usr/lib/$(uname -m)-linux-gnu
+if [ -d "$lib/nss" ]; then
+  for f in "$lib"/nss/*.so; do
+    t=$lib/${f##*/}
+    [ -L "$t" ] && sudo rm "$t"
+    [ -e "$t" ] || sudo cp "$f" "$t"
+  done
+fi
 
 [ -x "$cli/bin/cargo-tauri" ] || cargo install --git https://github.com/readest/tauri --rev "$REV" tauri-cli --locked --root "$cli"
 echo "TAURI_CEF_CLI=$cli/bin/cargo-tauri" >> "$GITHUB_ENV"
