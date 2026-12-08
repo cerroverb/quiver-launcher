@@ -181,7 +181,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: ubuntu-22.04-arm, appimage: aarch64, flatpak: aarch64 }
+          - { runner: ubuntu-22.04, appimage: amd64, flatpak: x86_64 }
+          # On 24.04: an aarch64 AppImage packed on 22.04 stops at start with GLib's "getauxval () failed"
+          # (pkgforge-dev/Anylinux-AppImages#1001). The AppImage brings its own glibc, so it still runs on older systems.
+          - { runner: ubuntu-24.04-arm, appimage: aarch64, flatpak: aarch64 }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     env:
