@@ -181,7 +181,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { runner: ubuntu-22.04, appimage: amd64, flatpak: x86_64 }
           - { runner: ubuntu-22.04-arm, appimage: aarch64, flatpak: aarch64 }
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
@@ -239,7 +238,11 @@ jobs:
           export QUIVER_DATA=$RUNNER_TEMP/quiver-smoke QUIVER_USAGE_HOST=http://127.0.0.1:9 QUIVER_SKIP_UPDATES=1
           status=0; xvfb-run -a timeout 15 apps/launcher/src-tauri/target/release/bundle/appimage/*.AppImage > $RUNNER_TEMP/app.log 2>&1 || status=$?
           cat $RUNNER_TEMP/app.log $QUIVER_DATA/quiver.log 2>/dev/null || true
+          echo "exit status $status"; ls -la $QUIVER_DATA || true
           test $status -eq 124
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: "debug-${{ matrix.flatpak }}", path: apps/launcher/src-tauri/target/release/bundle/appimage/*.AppImage }
       - name: AppImage
         run: |
           mkdir out
