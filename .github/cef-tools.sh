@@ -18,12 +18,15 @@ asound=libasound2; apt-cache show libasound2t64 > /dev/null 2>&1 && asound=libas
 # player's own, which on SteamOS need a newer glibc than the bundle's, and aborts.
 # Some are links into nss/ there already (libfreebl3, libfreeblpriv3 on GitHub's runner), which the bundler follows
 # into the AppImage's lib/nss/, where libsoftokn3 doesn't look for them: a real copy goes in their place.
+# Ubuntu 24.04 keeps them in <triple>/ already, with no nss/.
 lib=/usr/lib/$(uname -m)-linux-gnu
-for f in "$lib"/nss/*.so; do
-  t=$lib/${f##*/}
-  [ -L "$t" ] && sudo rm "$t"
-  [ -e "$t" ] || sudo cp "$f" "$t"
-done
+if [ -d "$lib/nss" ]; then
+  for f in "$lib"/nss/*.so; do
+    t=$lib/${f##*/}
+    [ -L "$t" ] && sudo rm "$t"
+    [ -e "$t" ] || sudo cp "$f" "$t"
+  done
+fi
 
 [ -x "$cli/bin/cargo-tauri" ] || cargo install --git https://github.com/readest/tauri --rev "$REV" tauri-cli --locked --root "$cli"
 echo "TAURI_CEF_CLI=$cli/bin/cargo-tauri" >> "$GITHUB_ENV"
