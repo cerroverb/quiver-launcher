@@ -16,7 +16,7 @@ lib=/usr/lib/$(uname -m)-linux-gnu
 asound=libasound2; apt-cache show libasound2t64 > /dev/null 2>&1 && asound=libasound2t64
 if ! command -v patchelf >/dev/null 2>&1 \
   || [ ! -e $lib/libxkbcommon-x11.so.0 ] \
-  || [ ! -e $lib/nss/libsoftokn3.so ] \
+  || { [ ! -e $lib/nss/libsoftokn3.so ] && [ ! -e $lib/libsoftokn3.so ]; } \
   || [ ! -e $lib/libasound.so.2 ]; then
   "$(dirname "$0")/apt-install.sh" patchelf libnss3 "$asound" libxkbcommon-x11-0
 fi
@@ -26,7 +26,6 @@ fi
 # Some are links into nss/ there already (libfreebl3, libfreeblpriv3 on GitHub's runner), which the bundler follows
 # into the AppImage's lib/nss/, where libsoftokn3 doesn't look for them: a real copy goes in their place.
 # Ubuntu 24.04 keeps them in <triple>/ already, with no nss/.
-lib=/usr/lib/$(uname -m)-linux-gnu
 if [ -d "$lib/nss" ]; then
   for f in "$lib"/nss/*.so; do
     t=$lib/${f##*/}
